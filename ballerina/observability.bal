@@ -14,7 +14,7 @@
 // specific language governing permissions and limitations
 // under the License.
 
-// Event-integration metrics for the webhook deliveries (push receiver).
+// Event-integration metrics and span tags for the webhook deliveries (push receiver).
 // Hand-written: keep it, and the calls into it, when the trigger is regenerated (see docs/spec/sanitations.md).
 
 import ballerina/http;
@@ -49,6 +49,7 @@ const TAG_EVENT_OUTCOME_REASON = "event.outcome_reason";
 const TAG_HANDLER_NAME = "handler.name";
 const TAG_EVENT_TYPE = "event.type";
 const TAG_EVENT_BACKFILL = "event.backfill";
+const TAG_EVENT_BATCH_SIZE = "event.batch_size";
 
 const NONE = "none";
 
@@ -226,16 +227,23 @@ isolated function bodySize(http:Request request) returns int? {
     return body is byte[] ? body.length() : ();
 }
 
-isolated function observeRequestArrived(EventContext context, int? size) {
-    if !observe:isMetricsEnabled() {
-        return;
+isolated function observeRequestArrived(EventContext context, int? size, int? batchSize = ()) {
+    if observe:isMetricsEnabled() {
+        foreach [string, string] [key, value] in runtimeContextTags(context).entries() {
+            logFailure("runtime metric tag", trap observe:addTagToMetrics(key, value));
+        }
+        if size is int && size > 0 {
+            logFailure("bytes transferred metric", trap incrementCounter(METRIC_EVENT_BYTES_TRANSFERRED,
+                    METRIC_EVENT_BYTES_TRANSFERRED_DESC, bytesTransferredTags(context), size));
+        }
     }
-    foreach [string, string] [key, value] in runtimeContextTags(context).entries() {
-        logFailure("runtime metric tag", trap observe:addTagToMetrics(key, value));
-    }
-    if size is int && size > 0 {
-        logFailure("bytes transferred metric", trap incrementCounter(METRIC_EVENT_BYTES_TRANSFERRED,
-                METRIC_EVENT_BYTES_TRANSFERRED_DESC, bytesTransferredTags(context), size));
+    if observe:isTracingEnabled() {
+        foreach [string, string] [key, value] in runtimeContextTags(context).entries() {
+            logFailure("span tag", trap observe:addTagToSpan(key, value));
+        }
+        if batchSize is int {
+            logFailure("span tag", trap observe:addTagToSpan(TAG_EVENT_BATCH_SIZE, batchSize.toString()));
+        }
     }
 }
 

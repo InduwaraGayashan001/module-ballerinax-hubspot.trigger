@@ -396,3 +396,10 @@ function testNoTagCarriesAccountOrRecordData() returns error? {
         }
     }
 }
+
+@test:Config {groups: ["observability"]}
+function testRequestArrivedCountsTheBodyOnceForABatch() {
+    int bytes = bytesCount(OBS_EVENT);
+    observeRequestArrived(OBS_EVENT, 120, 5);
+    test:assertEquals(bytesCount(OBS_EVENT), bytes + 120);
+}

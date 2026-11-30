@@ -67,7 +67,7 @@ service class DispatcherService {
             observeRequestInvalid(self.eventContext, bodySize);
             return eventsArray;
         }
-        observeRequestArrived(self.eventContext, bodySize);
+        observeRequestArrived(self.eventContext, bodySize, eventsArray.length());
         http:Response ackResponse = new;
         ackResponse.statusCode = http:STATUS_OK;
         error? ackResult = caller->respond(ackResponse);
