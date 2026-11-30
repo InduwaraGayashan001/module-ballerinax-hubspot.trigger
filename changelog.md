@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Move to Ballerina Swan Lake Update 14 (2201.14.2) and Java 25
+
 ## [1.0.0]
 
 ### Changed
