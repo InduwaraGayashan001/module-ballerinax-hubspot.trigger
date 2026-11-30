@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Add the `event_total`, `event_bytes_transferred_total` and `event_databinding_duration_seconds` event-integration metrics, counted per event of each webhook delivery
+- Tag the runtime's metrics of each webhook request with the standard `module`, `protocol`, `type` and `destination.template` tags
+
 ### Changed
 - Move to Ballerina Swan Lake Update 14 (2201.14.2) and Java 25
 
