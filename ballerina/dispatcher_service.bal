@@ -89,7 +89,8 @@ service class DispatcherService {
             if dispatchResult is error {
                 log:printError("DISPATCH_FAILED", dispatchResult);
             } else if !dispatchResult {
-                observeReceived(self.eventContext, OUTCOME_SKIPPED, REASON_NO_HANDLER_MATCHED, NONE, eventTypeOf(event));
+                observeReceived(self.eventContext, OUTCOME_SKIPPED, REASON_NO_HANDLER_MATCHED, NONE,
+                        eventTypeOf(event));
                 log:printWarn("NO_HANDLER_FOR_EVENT", eventIdentifier = elementEventType);
             }
         }
@@ -373,13 +374,15 @@ service class DispatcherService {
             any|error boundEvent = self.nativeHandler.bindEventPayload(serviceObj, eventFunction, payload);
             observeDataBinding(self.eventContext, eventFunction, bindingStartedAt, boundEvent);
             if boundEvent is error {
-                observeReceived(self.eventContext, OUTCOME_SKIPPED, REASON_VALIDATION_FAILED, eventFunction, subscriptionEventType(eventName));
+                observeReceived(self.eventContext, OUTCOME_SKIPPED, REASON_VALIDATION_FAILED, eventFunction,
+                        subscriptionEventType(eventName));
                 return boundEvent;
             }
             observeReceived(self.eventContext, OUTCOME_SUCCESS, NONE, eventFunction, subscriptionEventType(eventName));
             check self.nativeHandler.invokeRemoteFunction(boundEvent, eventName, eventFunction, serviceObj);
         } else {
-            observeReceived(self.eventContext, OUTCOME_SKIPPED, REASON_NO_HANDLER_MATCHED, NONE, subscriptionEventType(eventName));
+            observeReceived(self.eventContext, OUTCOME_SKIPPED, REASON_NO_HANDLER_MATCHED, NONE,
+                    subscriptionEventType(eventName));
             log:printDebug("SERVICE_NOT_ATTACHED", serviceType = serviceTypeStr, eventName = eventName);
         }
     }

@@ -43,7 +43,8 @@ public class Listener {
             dispatcher = existing;
             check dispatcher.addServiceRef(serviceTypeStr, serviceRef);
         } else {
-            dispatcher = new (self.listenerConfig.webhookSecret, self.listenerConfig.callbackUrl, self.eventEndpoint, path);
+            dispatcher = new (self.listenerConfig.webhookSecret, self.listenerConfig.callbackUrl, self.eventEndpoint,
+                    path);
             check dispatcher.addServiceRef(serviceTypeStr, serviceRef);
             check self.httpListener.attach(dispatcher, path == "" ? () : path);
             self.dispatchers[path] = dispatcher;

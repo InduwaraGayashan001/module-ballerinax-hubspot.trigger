@@ -58,7 +58,8 @@ function fixtureEvent(string subscriptionType) returns map<json>|error {
 function signedHeaders(string body, string? timestamp = ()) returns map<string>|error {
     string requestTimestamp = timestamp ?: (time:utcNow()[0] * 1000).toString();
     byte[] digest = check crypto:hmacSha256(
-            string `POST${TRIGGER_TEST_CALLBACK_URL}${body}${requestTimestamp}`.toBytes(), TRIGGER_TEST_SECRET.toBytes());
+            string `POST${TRIGGER_TEST_CALLBACK_URL}${body}${requestTimestamp}`.toBytes(),
+            TRIGGER_TEST_SECRET.toBytes());
     return {"X-HubSpot-Request-Timestamp": requestTimestamp, "X-HubSpot-Signature-v3": digest.toBase64()};
 }
 
